@@ -1,0 +1,32 @@
+{
+    "invoice": {
+        "max_total_amount": 1000000,
+        "min_total_amount": 0.01,
+        "allowed_payment_terms": [
+            "Net 30",
+            "Net 60",
+            "Net 90",
+            "Due on receipt"
+        ],
+        "allowed_currencies": [
+            "GBP",
+            "USD",
+            "EUR",
+            "JPY",
+            "INR",
+            "AED",
+            "CAD"
+        ],
+        "approved_vendors": []
+    },
+    "contract": {
+        "max_value": 10000000,
+        "min_value": 0,
+        "max_term_months": 120,
+        "allowed_currencies": [
+            "GBP",
+            "USD",
+            "EUR"
+        ]
+    }
+}
