@@ -1,9 +1,3 @@
-"""
-ocr_engine.py
-Runs dual-engine OCR using Tesseract and EasyOCR.
-Compares confidence scores and returns the best result.
-Falls back to vision model when confidence is too low.
-"""
 import pytesseract
 import easyocr
 import numpy as np
@@ -23,21 +17,13 @@ reader = None
 
 
 def get_easyocr_reader() -> easyocr.Reader:
-    """
-    Returns a shared EasyOCR reader instance.
-    We create it once and reuse it — loading takes several seconds.
-    """
     global reader
     if reader is None:
         reader = easyocr.Reader(['en'], gpu=False)
     return reader
 
 
-def run_tesseract(image: np.ndarray) -> OCRResult:
-    """
-    Run Tesseract OCR on a preprocessed image.
-    Returns extracted text and average confidence score.
-    """
+def run_tesseract(image: np.ndarray) -> OCRResult: #run tesseract on the preprocessed image and retrurns the exact text 
     pil_image = Image.fromarray(image)
 
     data = pytesseract.image_to_data(
@@ -46,7 +32,7 @@ def run_tesseract(image: np.ndarray) -> OCRResult:
     )
 
     words = []
-    confidences = []
+    confidences = []    
 
     for i, word in enumerate(data['text']):
         conf = int(data['conf'][i])
@@ -64,18 +50,17 @@ def run_tesseract(image: np.ndarray) -> OCRResult:
     )
 
 
-def run_easyocr(image: np.ndarray) -> OCRResult:
-    """
-    Run EasyOCR on a preprocessed image.
-    Returns extracted text and average confidence score.
-    """
-    ocr_reader = get_easyocr_reader()
-    results = ocr_reader.readtext(image)
+def run_paddleocr(image: np.ndarray) -> OCRResult:
+    from paddleocr import PaddleOCR
+    ocr = PaddleOCR(use_angle_cls=True, lang='en', show_log=False)
+    results = ocr.ocr(image, cls=True)
 
     words = []
     confidences = []
 
-    for (_, text, confidence) in results:
+    for line in results[0]:
+        text = line[1][0]
+        confidence = line[1][1]
         if text.strip():
             words.append(text)
             confidences.append(confidence)
@@ -86,30 +71,20 @@ def run_easyocr(image: np.ndarray) -> OCRResult:
     return OCRResult(
         text=text,
         confidence=avg_confidence,
-        engine_used="easyocr"
+        engine_used="paddleocr"
     )
 
-
-def ensemble_ocr(image: np.ndarray) -> OCRResult:
-    """
-    Run both Tesseract and EasyOCR.
-    Return whichever result has higher confidence.
-    If both are below CONFIDENCE_THRESHOLD, flag for vision fallback.
-    """
+def ensemble_ocr(image: np.ndarray) -> OCRResult: #runs both ttessearct and the ocr and compare them 
     tesseract_result = run_tesseract(image)
-    easyocr_result = run_easyocr(image)
+    paddleocr_result = run_paddleocr(image)
 
-    if tesseract_result.confidence >= easyocr_result.confidence:
+    if tesseract_result.confidence >= paddleocr_result.confidence:
         best_result = tesseract_result
     else:
-        best_result = easyocr_result
+        best_result = paddleocr_result
 
     return best_result
 
 
 def needs_vision_fallback(result: OCRResult) -> bool:
-    """
-    Returns True if OCR confidence is too low and we need
-    to send the image to a vision model instead.
-    """
     return result.confidence < CONFIDENCE_THRESHOLD

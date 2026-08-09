@@ -1,6 +1,3 @@
-"""
-Tests for ocr_engine.py
-"""
 import numpy as np
 from ocr.ocr_engine import OCRResult, needs_vision_fallback
 

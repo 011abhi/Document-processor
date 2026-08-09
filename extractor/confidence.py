@@ -76,20 +76,8 @@ def compute_field_confidence(
     )
 
 
-def compute_extraction_confidence(
-    extracted_schema,
-    ocr_text: str
-) -> dict:
-    """
-    Compute confidence scores for all fields in an extracted schema.
-
-    Args:
-        extracted_schema: InvoiceSchema or ContractSchema object
-        ocr_text: original OCR text
-
-    Returns:
-        dict mapping field names to FieldConfidence objects
-    """
+def compute_extraction_confidence(extracted_schema,ocr_text: str) -> dict:
+ #compute the confidence score for each field ectract the data from the extended schema 
     field_confidences = {}
     data = extracted_schema.model_dump()
 
@@ -112,4 +100,4 @@ def compute_extraction_confidence(
     return {
         "fields": field_confidences,
         "overall_confidence": overall
-    }
+    }#return the confidence score for eachfield and overall confidence score for the entire extreaction ls -la validators/

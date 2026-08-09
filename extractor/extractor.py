@@ -1,3 +1,8 @@
+"""
+extractor.py
+Uses Groq LLM with instructor to extract structured data
+from OCR text into a Pydantic schema.
+"""
 import os
 import instructor
 from groq import Groq
@@ -10,13 +15,28 @@ load_dotenv()
 
 GROQ_MODEL = "llama-3.1-8b-instant"
 
+STRICT_RULES = """
+CRITICAL RULES:
+- Extract ONLY information that is explicitly written in the document text
+- If a field is not clearly present in the text, return null — never guess
+- Never invent, infer, or hallucinate values
+- Do not use example values or placeholder data
+- You will be penalised for returning values not present in the source text
+"""
 
-def get_client(): #grock client used to connect the grock api 
+
+def get_client():
+    """Creates and returns an instructor-patched Groq client."""
     groq_client = Groq(api_key=os.getenv('GROQ_API_KEY'))
-    return instructor.from_groq(groq_client, mode=instructor.Mode.JSON)#returns a client that can be used to intract with the grock api and return the response in json format 
+    return instructor.from_groq(groq_client, mode=instructor.Mode.JSON)
 
 
-def extract_invoice(text: str) -> InvoiceSchema: #extract the repsonse from grock api and return the response in form of invoice
+def extract_invoice(text: str) -> InvoiceSchema:
+    """
+    Extract invoice fields from OCR text.
+    Returns InvoiceSchema with only fields present in the text.
+    All missing fields return null.
+    """
     client = get_client()
 
     return client.chat.completions.create(
@@ -25,10 +45,9 @@ def extract_invoice(text: str) -> InvoiceSchema: #extract the repsonse from groc
         messages=[
             {
                 "role": "system",
-                "content": """You are an invoice data extraction expert.
-Extract only information explicitly present in the text.
-Never infer or make up values.
-If a field is not present, leave it as null."""
+                "content": f"""You are a strict invoice data extraction system.
+If the document is not an invoice, return all fields as null.
+{STRICT_RULES}"""
             },
             {
                 "role": "user",
@@ -39,7 +58,12 @@ If a field is not present, leave it as null."""
     )
 
 
-def extract_contract(text: str) -> ContractSchema:#extract the response from grock  and return form of contract schema
+def extract_contract(text: str) -> ContractSchema:
+    """
+    Extract contract fields from OCR text.
+    Returns ContractSchema with only fields present in the text.
+    All missing fields return null.
+    """
     client = get_client()
 
     return client.chat.completions.create(
@@ -48,10 +72,9 @@ def extract_contract(text: str) -> ContractSchema:#extract the response from gro
         messages=[
             {
                 "role": "system",
-                "content": """You are a contract data extraction expert.
-Extract only information explicitly present in the text.
-Never infer or make up values.
-If a field is not present, leave it as null."""
+                "content": f"""You are a strict contract data extraction system.
+If the document is not a contract, return all fields as null.
+{STRICT_RULES}"""
             },
             {
                 "role": "user",
@@ -62,11 +85,16 @@ If a field is not present, leave it as null."""
     )
 
 
-def extract(text: str, document_type: DocumentType):#route to correct ectractor based on doc  return ectracted schema object 
+def extract(text: str, document_type: DocumentType):
     """
+    Route to the correct extractor based on document type.
+
     Args:
-        text: raw OCR text
-        document_type: classified document type
+        text: raw OCR text from the document
+        document_type: classified document type from classifier.py
+
+    Returns:
+        Extracted schema object or None if type is unsupported
     """
     if document_type == DocumentType.INVOICE:
         return extract_invoice(text)
