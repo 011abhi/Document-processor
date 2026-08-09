@@ -20,6 +20,7 @@ export function Navbar({ currentPage, setCurrentPage, pendingCount = 0 }) {
   return (
     <header style={s.header}>
       <div style={s.navContainer}>
+
         {/* Brand / Logo */}
         <div style={s.brand} onClick={() => handleNav(isLoggedIn ? 'dashboard' : 'landing')}>
           <div style={s.logoIcon}>
@@ -40,25 +41,25 @@ export function Navbar({ currentPage, setCurrentPage, pendingCount = 0 }) {
         <nav style={s.navLinks}>
           {!isLoggedIn ? (
             <>
-              <button 
+              <button
                 style={{...s.navItem, ...(currentPage === 'landing' ? s.activeNavItem : {})}}
                 onClick={() => handleNav('landing')}
               >
                 Home
               </button>
-              <button 
+              <button
                 style={s.navItem}
                 onClick={() => handleNav('landing-features')}
               >
                 Features
               </button>
-              <button 
+              <button
                 style={s.navItem}
                 onClick={() => handleNav('landing-how-it-works')}
               >
                 How It Works
               </button>
-              <button 
+              <button
                 style={{...s.navItem, ...(currentPage === 'workflow' ? s.activeNavItem : {})}}
                 onClick={() => handleNav('workflow')}
               >
@@ -67,87 +68,68 @@ export function Navbar({ currentPage, setCurrentPage, pendingCount = 0 }) {
             </>
           ) : (
             <>
-              <button 
+              <button
                 style={{...s.navItem, ...(currentPage === 'dashboard' ? s.activeNavItem : {})}}
                 onClick={() => handleNav('dashboard')}
               >
                 Dashboard
               </button>
-              <button 
+              <button
                 style={{...s.navItem, ...(currentPage === 'upload' ? s.activeNavItem : {})}}
                 onClick={() => handleNav('upload')}
               >
                 Upload Document
               </button>
-              <button 
+              <button
                 style={{...s.navItem, ...(currentPage === 'review' ? s.activeNavItem : {})}}
                 onClick={() => handleNav('review')}
               >
                 Review Queue
                 {pendingCount > 0 && (
-                  <span style={s.pendingBadge}>{pendingCount}</span>
+                  <span style={s.badge}>{pendingCount}</span>
                 )}
               </button>
-              <button 
+              <button
                 style={{...s.navItem, ...(currentPage === 'analytics' ? s.activeNavItem : {})}}
                 onClick={() => handleNav('analytics')}
               >
                 Analytics
               </button>
-              <button 
-                style={{...s.navItem, ...(currentPage === 'workflow' ? s.activeNavItem : {})}}
-                onClick={() => handleNav('workflow')}
+              <button
+                style={{...s.navItem, ...(currentPage === 'library' ? s.activeNavItem : {})}}
+                onClick={() => handleNav('library')}
               >
-                AI Workflow
+                📂 Library
               </button>
             </>
           )}
         </nav>
 
-        {/* Right Actions: Theme Toggle + Auth Button */}
-        <div style={s.rightActions}>
-          <button 
-            style={s.themeToggle} 
-            onClick={toggleTheme}
-            title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} Mode`}
-          >
+        {/* Right side — theme toggle + user */}
+        <div style={s.rightSide}>
+          <button style={s.themeBtn} onClick={toggleTheme} title="Toggle theme">
             {theme === 'dark' ? '☀️' : '🌙'}
           </button>
-
-          {!isLoggedIn ? (
-            <div style={s.authButtons}>
-              <button 
-                style={s.loginBtn}
-                onClick={() => handleNav('login')}
-              >
-                Login
-              </button>
-              <button 
-                style={s.getStartedBtn}
-                onClick={() => handleNav('login')}
-              >
-                Get Started
+          {isLoggedIn ? (
+            <div style={s.userSection}>
+              <div style={s.avatar}>
+                {user?.name?.charAt(0)?.toUpperCase() || 'U'}
+              </div>
+              <div style={s.userInfo}>
+                <div style={s.userName}>{user?.name || 'User'}</div>
+                <div style={s.userRole}>{user?.role || 'Reviewer'}</div>
+              </div>
+              <button style={s.logoutBtn} onClick={logout}>
+                Sign out
               </button>
             </div>
           ) : (
-            <div style={s.userSection}>
-              <div style={s.userMeta}>
-                <span style={s.userName}>{user?.name || 'Analyst'}</span>
-                <span style={s.userRole}>{user?.role || 'Admin'}</span>
-              </div>
-              <button 
-                style={s.logoutBtn} 
-                onClick={() => {
-                  logout()
-                  setCurrentPage('landing')
-                }}
-                title="Logout"
-              >
-                Logout
-              </button>
-            </div>
+            <button style={s.loginBtn} onClick={() => handleNav('login')}>
+              Sign in
+            </button>
           )}
         </div>
+
       </div>
     </header>
   )
@@ -158,162 +140,155 @@ const s = {
     position: 'sticky',
     top: 0,
     zIndex: 100,
-    background: 'var(--bg-nav)',
-    backdropFilter: 'blur(12px)',
-    borderBottom: '1px solid var(--border-color)',
-    height: '64px',
-    display: 'flex',
-    alignItems: 'center'
+    background: 'var(--bg-card)',
+    borderBottom: '1px solid var(--border)',
+    backdropFilter: 'blur(12px)'
   },
   navContainer: {
+    maxWidth: 1280,
+    margin: '0 auto',
+    padding: '0 24px',
+    height: 60,
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
-    width: '100%',
-    maxWidth: '1280px',
-    margin: '0 auto',
-    padding: '0 24px'
+    gap: 16
   },
   brand: {
     display: 'flex',
     alignItems: 'center',
-    gap: '10px',
+    gap: 10,
     cursor: 'pointer',
-    userSelect: 'none'
+    flexShrink: 0
   },
   logoIcon: {
-    width: '38px',
-    height: '38px',
-    borderRadius: '10px',
-    background: 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)',
-    color: '#ffffff',
+    width: 36,
+    height: 36,
+    background: 'linear-gradient(135deg, #378ADD, #1D9E75)',
+    borderRadius: 8,
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    boxShadow: 'var(--shadow-glow)'
+    color: '#fff'
   },
   brandTitle: {
-    fontSize: '17px',
-    fontWeight: '700',
+    fontSize: 15,
+    fontWeight: 700,
     color: 'var(--text-primary)',
-    lineHeight: '1.2'
+    letterSpacing: '-0.3px'
   },
   brandBadge: {
-    fontSize: '11px',
-    fontWeight: '800',
-    background: 'var(--accent-primary)',
-    color: '#ffffff',
-    padding: '2px 6px',
-    borderRadius: '4px',
-    marginLeft: '4px'
+    background: 'linear-gradient(135deg, #378ADD, #1D9E75)',
+    WebkitBackgroundClip: 'text',
+    WebkitTextFillColor: 'transparent',
+    fontWeight: 800
   },
   brandTag: {
-    fontSize: '10px',
+    fontSize: 10,
     color: 'var(--text-muted)',
-    fontWeight: '500'
+    letterSpacing: '0.02em'
   },
   navLinks: {
     display: 'flex',
     alignItems: 'center',
-    gap: '6px'
+    gap: 2,
+    flex: 1,
+    justifyContent: 'center'
   },
   navItem: {
-    background: 'transparent',
+    padding: '6px 14px',
+    borderRadius: 8,
     border: 'none',
+    background: 'transparent',
     color: 'var(--text-secondary)',
-    fontSize: '13px',
-    fontWeight: '500',
-    padding: '8px 14px',
-    borderRadius: '8px',
+    fontSize: 13,
+    fontWeight: 500,
     cursor: 'pointer',
+    transition: 'all 0.15s',
     display: 'flex',
     alignItems: 'center',
-    gap: '6px',
-    transition: 'all 0.2s ease'
+    gap: 6,
+    whiteSpace: 'nowrap'
   },
   activeNavItem: {
-    background: 'var(--accent-light)',
-    color: 'var(--accent-primary)',
-    fontWeight: '600'
+    background: 'var(--bg-hover)',
+    color: 'var(--text-primary)'
   },
-  pendingBadge: {
-    background: '#ef4444',
-    color: '#ffffff',
-    fontSize: '10px',
-    fontWeight: '700',
+  badge: {
+    background: '#E24B4A',
+    color: '#fff',
+    fontSize: 10,
+    fontWeight: 700,
     padding: '1px 6px',
-    borderRadius: '10px'
+    borderRadius: 10,
+    minWidth: 16,
+    textAlign: 'center'
   },
-  rightActions: {
+  rightSide: {
     display: 'flex',
     alignItems: 'center',
-    gap: '12px'
+    gap: 10,
+    flexShrink: 0
   },
-  themeToggle: {
-    background: 'var(--bg-card)',
-    border: '1px solid var(--border-color)',
-    borderRadius: '8px',
-    width: '36px',
-    height: '36px',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    cursor: 'pointer',
-    fontSize: '16px'
-  },
-  authButtons: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '8px'
-  },
-  loginBtn: {
+  themeBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 8,
+    border: '1px solid var(--border)',
     background: 'transparent',
-    border: '1px solid var(--border-color)',
-    color: 'var(--text-primary)',
-    fontSize: '13px',
-    fontWeight: '600',
-    padding: '8px 16px',
-    borderRadius: '8px',
-    cursor: 'pointer'
-  },
-  getStartedBtn: {
-    background: 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)',
-    border: 'none',
-    color: '#ffffff',
-    fontSize: '13px',
-    fontWeight: '600',
-    padding: '8px 18px',
-    borderRadius: '8px',
     cursor: 'pointer',
-    boxShadow: 'var(--shadow-sm)'
+    fontSize: 16,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center'
   },
   userSection: {
     display: 'flex',
     alignItems: 'center',
-    gap: '12px'
+    gap: 8
   },
-  userMeta: {
+  avatar: {
+    width: 32,
+    height: 32,
+    borderRadius: '50%',
+    background: 'linear-gradient(135deg, #378ADD, #1D9E75)',
+    color: '#fff',
     display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'flex-end'
+    alignItems: 'center',
+    justifyContent: 'center',
+    fontSize: 13,
+    fontWeight: 700
+  },
+  userInfo: {
+    display: 'flex',
+    flexDirection: 'column'
   },
   userName: {
-    fontSize: '12px',
-    fontWeight: '600',
+    fontSize: 12,
+    fontWeight: 600,
     color: 'var(--text-primary)'
   },
   userRole: {
-    fontSize: '10px',
+    fontSize: 10,
     color: 'var(--text-muted)'
   },
   logoutBtn: {
-    background: 'var(--danger-bg)',
-    color: 'var(--danger-text)',
-    border: '1px solid var(--danger-border)',
-    fontSize: '12px',
-    fontWeight: '600',
-    padding: '6px 12px',
-    borderRadius: '6px',
+    padding: '5px 12px',
+    borderRadius: 6,
+    border: '1px solid var(--border)',
+    background: 'transparent',
+    color: 'var(--text-secondary)',
+    fontSize: 12,
+    cursor: 'pointer'
+  },
+  loginBtn: {
+    padding: '7px 16px',
+    borderRadius: 8,
+    border: 'none',
+    background: 'linear-gradient(135deg, #378ADD, #1D9E75)',
+    color: '#fff',
+    fontSize: 13,
+    fontWeight: 600,
     cursor: 'pointer'
   }
 }

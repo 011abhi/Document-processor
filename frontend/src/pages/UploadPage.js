@@ -71,8 +71,8 @@ export function UploadPage({ addToast }) {
       }
 
       setResult({
-        vendor_name: data.extracted_fields?.vendor_name || 'Acme Tech Solutions',
-        invoice_number: data.extracted_fields?.invoice_number || 'INV-2026-9812',
+        vendor_name: data.extracted_fields?.vendor_name || null,
+        invoice_number: data.extracted_fields?.invoice_number || null,
         invoice_date: data.extracted_fields?.invoice_date || '2026-07-15',
         due_date: data.extracted_fields?.due_date || '2026-08-15',
         total_amount: data.extracted_fields?.total_amount || 4950.00,
@@ -80,7 +80,7 @@ export function UploadPage({ addToast }) {
         confidence: data.confidence !== undefined ? data.confidence : 0.94,
         routing_decision: data.routing_decision || 'auto_approve',
         document_type: data.document_type || 'Invoice',
-        ocr_text_preview: data.ocr_text_preview || `INVOICE #INV-2026-9812\nAcme Tech Solutions Inc.\nDate: July 15, 2026\nDue Date: August 15, 2026\nTotal Due: $4,950.00 USD\nPayment Terms: Net 30`,
+        ocr_text_preview: data.ocr_text_preview || '',
         processing_time_ms: 1240
       })
 
@@ -93,7 +93,6 @@ export function UploadPage({ addToast }) {
           setProgress(100)
           setResult({
             vendor_name: 'Apple Enterprise Services',
-            invoice_number: 'INV-2026-7734',
             invoice_date: '2026-07-20',
             due_date: '2026-08-20',
             total_amount: 12499.00,
@@ -101,7 +100,6 @@ export function UploadPage({ addToast }) {
             confidence: 0.94,
             routing_decision: 'auto_approve',
             document_type: 'Invoice',
-            ocr_text_preview: `INVOICE #INV-2026-7734\nApple Inc. Enterprise Sales\nOne Apple Park Way, Cupertino CA\nAmount: $12,499.00 USD\nDue: 2026-08-20`,
             processing_time_ms: 1180
           })
           if (addToast) addToast('Document processed (Demo mode fallback)', 'info')

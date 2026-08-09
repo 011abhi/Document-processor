@@ -14,6 +14,7 @@ import { AnalyticsPage } from './pages/AnalyticsPage'
 import { WorkflowPage } from './pages/WorkflowPage'
 
 import './App.css'
+import Library from './Library'
 
 function MainContent() {
   const { isLoggedIn } = useAuth()
@@ -79,6 +80,8 @@ function MainContent() {
         )
       case 'analytics':
         return <AnalyticsPage addToast={addToast} />
+      case 'library':
+        return <Library />
       case 'workflow':
         return <WorkflowPage />
       default:
