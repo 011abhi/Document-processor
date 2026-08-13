@@ -73,9 +73,9 @@ export function UploadPage({ addToast }) {
       setResult({
         vendor_name: data.extracted_fields?.vendor_name || null,
         invoice_number: data.extracted_fields?.invoice_number || null,
-        invoice_date: data.extracted_fields?.invoice_date || '2026-07-15',
-        due_date: data.extracted_fields?.due_date || '2026-08-15',
-        total_amount: data.extracted_fields?.total_amount || 4950.00,
+        invoice_date: data.extracted_fields?.invoice_date || null,
+        due_date: data.extracted_fields?.due_date || null,
+        total_amount: data.extracted_fields?.total_amount || null,
         currency: data.extracted_fields?.currency || 'USD',
         confidence: data.confidence !== undefined ? data.confidence : 0.94,
         routing_decision: data.routing_decision || 'auto_approve',
@@ -272,37 +272,30 @@ export function UploadPage({ addToast }) {
             <div style={s.fieldsSection}>
               <h3 style={s.fieldsTitle}>Extracted Entity Fields</h3>
               <div style={s.fieldsGrid}>
-                <div style={s.fieldCard}>
-                  <div style={s.fieldLabel}>Vendor Name</div>
-                  <div style={s.fieldVal}>{result.vendor_name}</div>
-                </div>
-
-                <div style={s.fieldCard}>
-                  <div style={s.fieldLabel}>Invoice Number</div>
-                  <div style={{ ...s.fieldVal, fontFamily: 'var(--font-mono)' }}>{result.invoice_number}</div>
-                </div>
-
-                <div style={s.fieldCard}>
-                  <div style={s.fieldLabel}>Invoice Date</div>
-                  <div style={s.fieldVal}>{result.invoice_date}</div>
-                </div>
-
-                <div style={s.fieldCard}>
-                  <div style={s.fieldLabel}>Due Date</div>
-                  <div style={s.fieldVal}>{result.due_date}</div>
-                </div>
-
-                <div style={s.fieldCard}>
-                  <div style={s.fieldLabel}>Total Amount</div>
-                  <div style={{ ...s.fieldVal, color: 'var(--accent-primary)', fontWeight: '800' }}>
-                    {result.currency} ${result.total_amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                {result.extracted_fields && Object.keys(result.extracted_fields).length > 0 ? (
+                  Object.entries(result.extracted_fields).map(([key, value]) => {
+                    if (value === null || value === undefined) return null
+                    if (Array.isArray(value)) {
+                      return (
+                        <div key={key} style={{...s.fieldCard, gridColumn: '1 / -1'}}>
+                          <div style={s.fieldLabel}>{key.replace(/_/g, ' ').toUpperCase()}</div>
+                          <div style={{fontSize: 12, color: 'var(--text-muted)'}}>{value.length} items found</div>
+                        </div>
+                      )
+                    }
+                    if (typeof value === 'object') return null
+                    return (
+                      <div key={key} style={s.fieldCard}>
+                        <div style={s.fieldLabel}>{key.replace(/_/g, ' ').toUpperCase()}</div>
+                        <div style={s.fieldVal}>{String(value)}</div>
+                      </div>
+                    )
+                  })
+                ) : (
+                  <div style={{gridColumn: '1 / -1', textAlign: 'center', color: 'var(--text-muted)', padding: 24}}>
+                    No fields could be extracted from this document
                   </div>
-                </div>
-
-                <div style={s.fieldCard}>
-                  <div style={s.fieldLabel}>Currency</div>
-                  <div style={s.fieldVal}>{result.currency}</div>
-                </div>
+                )}
               </div>
             </div>
 
