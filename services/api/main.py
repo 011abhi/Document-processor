@@ -35,7 +35,14 @@ DOCUMENT_KEYWORDS = [
     "subtotal", "total amount", "tax amount",
     "payment terms", "due date", "purchase order",
     "contract agreement", "parties", "termination",
-    "receipt number", "amount paid", "transaction id"
+    "receipt number", "amount paid", "transaction id",
+    "expense report", "employee", "reimbursement",
+    "bank statement", "account number", "sort code", "balance",
+    "p60", "p45", "tax year", "tax deducted", "gross pay",
+    "delivery note", "delivered", "received by",
+    "credit note", "original invoice", "credit amount",
+    "quotation", "valid until", "price estimate",
+    "payslip", "net pay", "national insurance", "deductions"
 ]
 
 

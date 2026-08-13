@@ -1,7 +1,6 @@
 """
 classifier.py
-Classifies a document as INVOICE, CONTRACT, RECEIPT, or UNKNOWN
-using the first 800 characters of OCR text.
+Classifies documents into 12 types using few-shot prompting.
 """
 from enum import Enum
 from groq import Groq
@@ -16,75 +15,63 @@ class DocumentType(Enum):
     CONTRACT = "contract"
     RECEIPT = "receipt"
     PURCHASE_ORDER = "purchase_order"
+    EXPENSE_REPORT = "expense_report"
+    BANK_STATEMENT = "bank_statement"
+    TAX_DOCUMENT = "tax_document"
+    DELIVERY_NOTE = "delivery_note"
+    CREDIT_NOTE = "credit_note"
+    QUOTATION = "quotation"
+    PAYSLIP = "payslip"
     UNKNOWN = "unknown"
-
-
-CLASSIFICATION_EXAMPLES = """
-EXAMPLE 1:
-Text: "INVOICE NO: INV-2024-001 Bill To: John Smith Vendor: Apple Inc Date: 12/06/2026 Due Date: 12/07/2026 Item: MacBook Pro Qty: 1 Price: 2499.00 Total: 2499.00"
-Classification: INVOICE
-Reason: Has invoice number, vendor, due date, line items with prices
-
-EXAMPLE 2:
-Text: "SERVICE AGREEMENT entered into as of January 1 2026 between TechCorp Ltd (Company) and John Smith (Contractor). The Contractor agrees to provide software development services. Term: 12 months. Either party may terminate with 30 days written notice. Governing Law: England and Wales."
-Classification: CONTRACT
-Reason: Has parties, agreement terms, duration, termination clause, governing law
-
-EXAMPLE 3:
-Text: "RECEIPT Store: Tesco Express Date: 01/07/2026 Items: Milk 1.20 Bread 1.50 Coffee 3.00 Subtotal: 5.70 VAT: 0.30 Total Paid: 6.00 Card ending 4242 Thank you for shopping"
-Classification: RECEIPT
-Reason: Shows items already purchased, total paid, payment method, store name
-
-EXAMPLE 4:
-Text: "PURCHASE ORDER PO Number: PO-2024-789 Ship To: Warehouse A Order Date: 01/07/2026 Supplier: Samsung Electronics Items: Monitor x5 Unit Price: 300 Total: 1500 Delivery By: 15/07/2026"
-Classification: PURCHASE_ORDER
-Reason: Has PO number, supplier, delivery date, items to be delivered
-
-EXAMPLE 5:
-Text: "Dear Sir/Madam I am writing to express my interest in the position advertised. Please find attached my CV and cover letter."
-Classification: UNKNOWN
-Reason: None of the above document types
-"""
 
 
 def classify_document(text: str) -> DocumentType:
     """
-    Classify a document type using OCR text.
-    Uses few-shot examples for more accurate classification.
-
-    Args:
-        text: raw OCR text from the document
-
-    Returns:
-        DocumentType enum value
+    Classify a document into one of 12 types.
+    Returns UNKNOWN if classification confidence is low.
     """
     if not text or not text.strip():
         return DocumentType.UNKNOWN
 
     sample = text[:800].strip()
+    client = Groq(api_key=os.getenv("GROQ_API_KEY"))
 
-    client = Groq(api_key=os.getenv('GROQ_API_KEY'))
+    prompt = f"""You are a document classification expert. Read the document text and classify it.
 
-    prompt = f"""You are a document classification expert. Your job is to classify documents into exactly one category.
+Here are the 12 possible categories with their key identifying words:
 
-Categories:
-- INVOICE: A bill requesting payment. Has invoice number, vendor details, line items, amounts owed, due date
-- CONTRACT: A legal agreement between parties. Has parties named, terms, obligations, duration, signatures
-- RECEIPT: Proof of payment already made. Has items purchased, total paid, payment method, transaction date
-- PURCHASE_ORDER: A request to purchase goods. Has PO number, supplier, items to order, delivery date
-- UNKNOWN: Does not clearly fit any category above
+INVOICE: contains words like invoice, invoice number, invoice date, due date, vendor, bill to, total amount due, payment terms
+CONTRACT: contains words like agreement, contract, parties, terms and conditions, obligations, termination clause, governing law
+RECEIPT: contains words like receipt, total paid, amount paid, payment received, transaction, thank you for purchase
+PURCHASE_ORDER: contains words like purchase order, PO number, order number, ship to, delivery date, order date, supplier
+EXPENSE_REPORT: contains words like expense report, expenses, reimbursement, expense claim, employee expenses, department, period
+BANK_STATEMENT: contains words like bank statement, account number, sort code, opening balance, closing balance, transactions, debit, credit
+TAX_DOCUMENT: contains words like P60, P45, tax year, tax deducted, gross pay, HMRC, national insurance, tax return, tax certificate
+DELIVERY_NOTE: contains words like delivery note, delivery number, received by, items delivered, despatch note, consignment
+CREDIT_NOTE: contains words like credit note, credit number, original invoice, reason for credit, credit amount, refund
+QUOTATION: contains words like quotation, quote number, valid until, price estimate, quotation reference, proposal, estimate
+PAYSLIP: contains words like payslip, pay slip, gross pay, net pay, national insurance, income tax, deductions, pay period, salary
+UNKNOWN: does not contain enough words from any category above
 
-Here are examples of correct classifications:
-{CLASSIFICATION_EXAMPLES}
+Examples of correct classifications:
+- "PAYSLIP Employee John Smith Pay Period June 2026 Gross Pay 3500 Income Tax 700 National Insurance 350 Net Pay 2450" -> PAYSLIP
+- "BANK STATEMENT Account 12345678 Sort Code 20-00-00 Opening Balance 1000 Closing Balance 1500 Transactions" -> BANK_STATEMENT
+- "EXPENSE REPORT Employee John Smith Department Sales Total Expenses 450 Period June 2026 Reimbursement" -> EXPENSE_REPORT
+- "P60 END OF YEAR Tax Year 2025-26 Total Pay 35000 Tax Deducted 7000 National Insurance 3500 HMRC" -> TAX_DOCUMENT
+- "INVOICE INV-001 Vendor Apple Inc Total Amount 5000 Due Date 30/06/2026 Payment Terms Net 30" -> INVOICE
+- "DELIVERY NOTE DN-001 Items Delivered Monitor x5 Received By John Smith Supplier Samsung" -> DELIVERY_NOTE
+- "CREDIT NOTE CN-001 Original Invoice INV-001 Reason Return Total Credit 500 Vendor Apple" -> CREDIT_NOTE
+- "QUOTATION QT-001 Valid Until 30/07/2026 Price Estimate Laptop x2 999 each Total 1998" -> QUOTATION
+- "Dear Sir I am writing about the job application please find my CV attached" -> UNKNOWN
 
-Now classify this document:
-Text: "{sample}"
+Document to classify:
+"{sample}"
 
-Rules:
-- Reply with ONLY one word from this list: INVOICE, CONTRACT, RECEIPT, PURCHASE_ORDER, UNKNOWN
-- No explanation, no punctuation, just the single word
-- If you are not at least 70% confident, reply UNKNOWN
-- Do not default to INVOICE when unsure"""
+Important rules:
+- Reply with ONLY one word — exactly one of the 12 category names above
+- Use underscores for multi-word categories: PURCHASE_ORDER, EXPENSE_REPORT, BANK_STATEMENT, TAX_DOCUMENT, DELIVERY_NOTE, CREDIT_NOTE
+- No explanation, no punctuation, just the single category word
+- If you are not confident, reply UNKNOWN"""
 
     response = client.chat.completions.create(
         model="llama-3.1-8b-instant",
@@ -94,8 +81,6 @@ Rules:
     )
 
     result = response.choices[0].message.content.strip().upper()
-
-    # Clean up in case model adds punctuation
     result = result.replace(".", "").replace(",", "").strip()
 
     type_map = {
@@ -103,6 +88,13 @@ Rules:
         "CONTRACT": DocumentType.CONTRACT,
         "RECEIPT": DocumentType.RECEIPT,
         "PURCHASE_ORDER": DocumentType.PURCHASE_ORDER,
+        "EXPENSE_REPORT": DocumentType.EXPENSE_REPORT,
+        "BANK_STATEMENT": DocumentType.BANK_STATEMENT,
+        "TAX_DOCUMENT": DocumentType.TAX_DOCUMENT,
+        "DELIVERY_NOTE": DocumentType.DELIVERY_NOTE,
+        "CREDIT_NOTE": DocumentType.CREDIT_NOTE,
+        "QUOTATION": DocumentType.QUOTATION,
+        "PAYSLIP": DocumentType.PAYSLIP,
         "UNKNOWN": DocumentType.UNKNOWN
     }
 
